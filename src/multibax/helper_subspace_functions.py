@@ -1,7 +1,7 @@
 """
 This file contains helper functions to be used
 to define classes in bax_multiproperty_algorithms.py
-Mostly to seperate the individual algos and the internal 
+Mostly to seperate the individual algos and the internal
 logic
 """
 
@@ -13,9 +13,9 @@ from sklearn.preprocessing import StandardScaler, MinMaxScaler
 # make sure scaler for normalization is correcty passed to subset algo class
 def assert_sklearn_scalers(scalers):
     for scaler in scalers:
-        assert isinstance(
-            scaler, (StandardScaler, MinMaxScaler)
-        ), f"{type(scaler)} is not a valid scikit-learn scaler."
+        assert isinstance(scaler, (StandardScaler, MinMaxScaler)), (
+            f"{type(scaler)} is not a valid scikit-learn scaler."
+        )
 
 
 # Implementation adapted from: https://stackoverflow.com/questions/32791911/fast-calculation-of-pareto-front-in-python (Peter)
@@ -31,7 +31,9 @@ def obtain_discrete_pareto_optima(x=None, y=None, error_bars=None, use_errors=Tr
     is_efficient = np.arange(y.shape[0])
     next_point_index = 0  # Next index in the is_efficient array to search for
     while next_point_index < len(y):
-        nondominated_point_mask = np.any(y >= y[next_point_index] - error_bars[next_point_index], axis=1)
+        nondominated_point_mask = np.any(
+            y >= y[next_point_index] - error_bars[next_point_index], axis=1
+        )
         is_efficient = is_efficient[nondominated_point_mask]  # Remove dominated points
         y = y[nondominated_point_mask]
         next_point_index = np.sum(nondominated_point_mask[:next_point_index]) + 1
@@ -79,7 +81,9 @@ def multi_level_region_union_Nd(y_vals_array, thresholds_list):
     if (y_vals_array.ndim == 1) and (np.array(thresholds_list).ndim == 1):
         return level_region_1d(y_vals_array, thresholds_list)
 
-    assert y_vals_array.shape[1] == len(thresholds_list), "As many threshold lists as y_vals_array"
+    assert y_vals_array.shape[1] == len(thresholds_list), (
+        "As many threshold lists as y_vals_array"
+    )
 
     n_dims_y = y_vals_array.shape[1]
 
@@ -109,7 +113,9 @@ def multi_level_region_intersection_Nd(y_vals_array, thresholds_list):
     if (y_vals_array.ndim == 1) and (np.array(thresholds_list).ndim == 1):
         return level_region_1d(y_vals_array, thresholds_list)
 
-    assert y_vals_array.shape[1] == len(thresholds_list), "As many threshold lists as y_vals_array"
+    assert y_vals_array.shape[1] == len(thresholds_list), (
+        "As many threshold lists as y_vals_array"
+    )
 
     n_dims_y = y_vals_array.shape[1]
 
@@ -120,7 +126,9 @@ def multi_level_region_intersection_Nd(y_vals_array, thresholds_list):
         if i == 0:
             desired_points = set(level_region_1d(y_vals, thresholds))
         else:
-            desired_points = desired_points.intersection(set(level_region_1d(y_vals, thresholds)))
+            desired_points = desired_points.intersection(
+                set(level_region_1d(y_vals, thresholds))
+            )
 
     return list(desired_points)
 
@@ -163,7 +171,9 @@ def discontinous_library_1d(y_vals, list_of_vals, eps_vals: List[float] = None):
     else:
         eps_vals = np.array(eps_vals)
 
-    assert len(list_of_vals) == len(eps_vals), "eps_vals must be same size as list_of_vals"
+    assert len(list_of_vals) == len(eps_vals), (
+        "eps_vals must be same size as list_of_vals"
+    )
 
     point_set = set()
 
@@ -183,8 +193,12 @@ def convert_y_for_optimization(y, max_or_min_list):
     y = np.array(y)
     max_or_min_list = np.array(max_or_min_list)
 
-    assert np.array_equal(max_or_min_list, max_or_min_list.astype(bool)), "The array is not boolean."
-    assert y.shape[1] == len(max_or_min_list), "Please note whether each property should be maximized or minimized"
+    assert np.array_equal(max_or_min_list, max_or_min_list.astype(bool)), (
+        "The array is not boolean."
+    )
+    assert y.shape[1] == len(max_or_min_list), (
+        "Please note whether each property should be maximized or minimized"
+    )
 
     for i, max_min in enumerate(max_or_min_list):
         if max_min == 0:

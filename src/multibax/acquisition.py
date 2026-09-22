@@ -1,8 +1,7 @@
 from copy import deepcopy
 import numpy as np
 from tqdm import tqdm
-from src.models import MGPR
-from typing import List, Tuple
+from multibax.models import MGPR
 
 
 def get_posterior_mean_and_std(x: np.ndarray, model: MGPR):
@@ -23,7 +22,13 @@ def calculate_entropy(x: np.ndarray, model: MGPR):
 
 # InfoBAX acquisition function
 def multiproperty_infobax(
-    x_domain: np.ndarray, x_train: np.ndarray, y_train, model, algorithm, n_posterior_samples=20, verbose=False
+    x_domain: np.ndarray,
+    x_train: np.ndarray,
+    y_train,
+    model,
+    algorithm,
+    n_posterior_samples=20,
+    verbose=False,
 ):
     multi_gpr_model = deepcopy(model)
     multi_gpr_model.fit(x_train, y_train)
@@ -36,10 +41,14 @@ def multiproperty_infobax(
     if len(posterior_samples.shape) == 2:
         posterior_samples = np.expand_dims(posterior_samples, axis=1)
 
-    for i in tqdm(range(n_posterior_samples)) if verbose else range(n_posterior_samples):
+    for i in (
+        tqdm(range(n_posterior_samples)) if verbose else range(n_posterior_samples)
+    ):
         multi_gpr_model_fake = deepcopy(model)
         posterior_sample = posterior_samples[:, :, i]
-        predicted_target_ids = algorithm.identify_subspace(f_x=posterior_sample, x=x_domain)
+        predicted_target_ids = algorithm.identify_subspace(
+            f_x=posterior_sample, x=x_domain
+        )
 
         # add in "hallucinated data" based on algorithm execution on posterior sample
         if len(predicted_target_ids) != 0:
@@ -70,7 +79,9 @@ def multiproperty_infobax(
 
 # criteria to determine whether to switch from meanbax to either infobax or us
 def meanbax_stuck(predicted_target_ids, collected_ids):
-    return (set(predicted_target_ids).issubset(collected_ids)) or (len(set(predicted_target_ids)) == 0)
+    return (set(predicted_target_ids).issubset(collected_ids)) or (
+        len(set(predicted_target_ids)) == 0
+    )
 
 
 # UCB acquisition function
@@ -92,14 +103,23 @@ def multiproperty_meanbax(x_domain, x_train, y_train, model, algorithm, collecte
         acquisition_function = mean_posterior_std(posterior_std)
     else:
         acquisition_function = np.zeros(x_domain.shape[0])
-        acquisition_function[predicted_target_ids] = mean_posterior_std(posterior_std)[predicted_target_ids]
+        acquisition_function[predicted_target_ids] = mean_posterior_std(posterior_std)[
+            predicted_target_ids
+        ]
 
     return acquisition_function, model, switch_strategy
 
 
 # SwitchBAX acquisition function
 def multiproperty_switchbax(
-    x_domain, x_train, y_train, model, algorithm, n_posterior_samples, collected_ids, epsilon_greedy_percentage=0.0
+    x_domain,
+    x_train,
+    y_train,
+    model,
+    algorithm,
+    n_posterior_samples,
+    collected_ids,
+    epsilon_greedy_percentage=0.0,
 ):
     model.fit(x_train, y_train)
     posterior_mean, posterior_std = model.predict(x_domain)
@@ -114,11 +134,19 @@ def multiproperty_switchbax(
     if meanbax_stuck(predicted_target_ids, collected_ids):
         switch_strategy = True
         acquisition_function, model, term1, term2 = multiproperty_infobax(
-            x_domain, x_train, y_train, model, algorithm, n_posterior_samples, verbose=False
+            x_domain,
+            x_train,
+            y_train,
+            model,
+            algorithm,
+            n_posterior_samples,
+            verbose=False,
         )
     else:
         acquisition_function = np.zeros(x_domain.shape[0])
-        acquisition_function[predicted_target_ids] = mean_posterior_std(posterior_std)[predicted_target_ids]
+        acquisition_function[predicted_target_ids] = mean_posterior_std(posterior_std)[
+            predicted_target_ids
+        ]
 
     return acquisition_function, model, switch_strategy
 
@@ -133,7 +161,16 @@ def multiproperty_us(x_domain, x_train, y_train, model):
 
 # acquisition function pipeline code
 def run_acquisition(
-    x_train, y_train, X, Y, strategy, algorithm, model, collected_ids, n_posterior_samples, prevent_requery=True
+    x_train,
+    y_train,
+    X,
+    Y,
+    strategy,
+    algorithm,
+    model,
+    collected_ids,
+    n_posterior_samples,
+    prevent_requery=True,
 ):
     switch_strategy = False
 
@@ -149,7 +186,12 @@ def run_acquisition(
         )
     elif strategy == "MeanBAX":
         acquisition_function, trained_model, switch_strategy = multiproperty_meanbax(
-            x_domain=X, x_train=x_train, y_train=y_train, model=model, algorithm=algorithm, collected_ids=collected_ids
+            x_domain=X,
+            x_train=x_train,
+            y_train=y_train,
+            model=model,
+            algorithm=algorithm,
+            collected_ids=collected_ids,
         )
     elif strategy == "SwitchBAX":
         acquisition_function, trained_model, switch_strategy = multiproperty_switchbax(
@@ -179,7 +221,9 @@ def run_acquisition(
         raise Exception("Unknown acquisition function")
 
     next_id = optimize_acquisition_function(
-        acquisition_function=acquisition_function, collected_ids=collected_ids, prevent_requery=prevent_requery
+        acquisition_function=acquisition_function,
+        collected_ids=collected_ids,
+        prevent_requery=prevent_requery,
     )
     collected_ids.append(next_id)
 
@@ -189,11 +233,20 @@ def run_acquisition(
     x_train = np.vstack((x_train, x_next))
     y_train = np.vstack((y_train, y_next))
 
-    return x_train, y_train, trained_model, collected_ids, acquisition_function, switch_strategy
+    return (
+        x_train,
+        y_train,
+        trained_model,
+        collected_ids,
+        acquisition_function,
+        switch_strategy,
+    )
 
 
 # Find design point with max acquisition value
-def optimize_acquisition_function(acquisition_function, collected_ids=None, prevent_requery=True):
+def optimize_acquisition_function(
+    acquisition_function, collected_ids=None, prevent_requery=True
+):
     if (prevent_requery) and (collected_ids is not None):
         acquisition_function[
             collected_ids

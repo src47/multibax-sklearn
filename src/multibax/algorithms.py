@@ -1,7 +1,7 @@
 import numpy as np
 import abc
 
-from src.helper_subspace_functions import (
+from multibax.helper_subspace_functions import (
     assert_sklearn_scalers,
     multi_level_region_union_Nd,
     multi_level_region_intersection_Nd,
@@ -14,7 +14,9 @@ from src.helper_subspace_functions import (
 
 class SubsetAlgorithm(abc.ABC):
     def __init__(self, user_algo_params):
-        self.user_algo_params = user_algo_params  # parameters for user-specific algorithm
+        self.user_algo_params = (
+            user_algo_params  # parameters for user-specific algorithm
+        )
         self.scalers = self.user_algo_params["scalers"]  # x, y sklearn standard scalers
         assert_sklearn_scalers(self.scalers)
 
@@ -59,7 +61,9 @@ class MultibandIntersection(SubsetAlgorithm):
 
     def user_algorithm(self, f_x, x):
         threshold_bounds = self.user_algo_params["threshold_bounds"]
-        list_of_target_indices = multi_level_region_intersection_Nd(f_x, threshold_bounds)
+        list_of_target_indices = multi_level_region_intersection_Nd(
+            f_x, threshold_bounds
+        )
         return list_of_target_indices
 
 
@@ -69,7 +73,9 @@ class ConditionalMultiband(SubsetAlgorithm):
 
     def user_algorithm(self, f_x, x):
         threshold_bounds = self.user_algo_params["threshold_bounds"]
-        list_of_target_indices = multi_level_region_intersection_Nd(f_x, threshold_bounds)
+        list_of_target_indices = multi_level_region_intersection_Nd(
+            f_x, threshold_bounds
+        )
 
         # return a sublevel set in one property if the intersection is empty
         if len(list_of_target_indices) == 0:
@@ -115,7 +121,9 @@ class GlobalOptimization1D(SubsetAlgorithm):
             max_value = np.max(-f_x)
         else:
             raise Exception("maximize_fn must be of type bool")
-        argmax_indices = np.where(f_x == max_value)[0]  # Get the indices where the values are equal to the maximum
+        argmax_indices = np.where(f_x == max_value)[
+            0
+        ]  # Get the indices where the values are equal to the maximum
         return argmax_indices
 
 
@@ -128,7 +136,9 @@ class ParetoFront(SubsetAlgorithm):
         tolerance_list = self.user_algo_params["tolerance_list"]
         f_x_converted = convert_y_for_optimization(f_x, max_or_min_list)
         error_bars = tolerance_list * np.ones(np.array(f_x_converted).shape)
-        desired_indices = obtain_discrete_pareto_optima(np.array(x), np.array(f_x_converted), error_bars=error_bars)
+        desired_indices = obtain_discrete_pareto_optima(
+            np.array(x), np.array(f_x_converted), error_bars=error_bars
+        )
         return list(desired_indices)
 
 
@@ -144,7 +154,9 @@ class ParetoPlusMultiband(SubsetAlgorithm):
         f_x_converted = convert_y_for_optimization(f_x, max_or_min_list)
         error_bars = tolerance_list * np.ones(np.array(f_x_converted).shape)
 
-        t1 = obtain_discrete_pareto_optima(np.array(x), np.array(f_x_converted), error_bars=error_bars)
+        t1 = obtain_discrete_pareto_optima(
+            np.array(x), np.array(f_x_converted), error_bars=error_bars
+        )
         t2 = multi_level_region_intersection_Nd(f_x, threshold_bounds)
 
         return list(set(t1).union(set(t2)))

@@ -1,6 +1,6 @@
 import numpy as np
 from sklearn.gaussian_process import GaussianProcessRegressor
-from sklearn.gaussian_process.kernels import WhiteKernel, ConstantKernel, Matern, RBF
+from sklearn.gaussian_process.kernels import WhiteKernel, ConstantKernel, Matern
 import pickle
 
 
@@ -98,9 +98,7 @@ def fit_matern_hypers(
             constant_value=alpha, constant_value_bounds="fixed"
         ) * Matern(
             nu=5 / 2, length_scale=ls, length_scale_bounds="fixed"
-        ) + WhiteKernel(
-            noise, noise_level_bounds="fixed"
-        )
+        ) + WhiteKernel(noise, noise_level_bounds="fixed")
         kernels.append(k)
 
     def save_model(self, fname):
