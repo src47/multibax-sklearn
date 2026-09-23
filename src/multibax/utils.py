@@ -1,4 +1,4 @@
-from typing import List, Tuple
+from typing import List
 import numpy as np
 import pandas as pd
 from scipy.stats import hypergeom
@@ -22,7 +22,9 @@ def XY_from_csv(path_to_csv: str, columns_x: List[str], columns_y: List[str]):
     return X, y
 
 
-def random_sampling_no_replace(n_iterations: int, n_targets: int, iteration: int) -> float:
+def random_sampling_no_replace(
+    n_iterations: int, n_targets: int, iteration: int
+) -> float:
     rv = hypergeom(M=n_iterations, n=n_targets, N=iteration)
     x = np.arange(0, n_targets + 1)  # all possible number of desired points obtained
     pmf = rv.pmf(x)

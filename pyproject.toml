@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "multibax-sklearn"
+version = "0.1.0"
+description = "Multi-property materials subset estimation using Bayesian algorithm execution"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "scikit-learn>=1.3",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+    "tqdm>=4.0",
+    "python-ternary>=1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pre-commit>=4"]
+
+[project.urls]
+Repository = "https://github.com/src47/multibax-sklearn"
+
+[tool.ruff]
+exclude = ["notebooks/"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/multibax"]
